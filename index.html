@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כלכלת החברה, רושנרוז</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="כלכלת החברה">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#262E40">
+<style>
+:root{--ink:#262E40;--blue:#5C6B89;--red:#9C4E3F;--bg:#F0F1F4;--sand:#F1ECE5;--steel:#7086A8;--line:rgba(92,107,137,.28);--edge:rgba(92,107,137,.55)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Ezer Alchemist",Assistant,"Segoe UI",Arial,sans-serif}
+.in{max-width:1240px;margin:auto;padding:0 20px}header{background:var(--ink);color:#FFFFFF;border-bottom:4px solid var(--red);position:sticky;top:0;z-index:5}
+header .in{display:flex;align-items:center;gap:8px 14px;padding-block:14px;flex-wrap:wrap}h1{font-size:22px;margin:0}header small{color:var(--sand)}#who{margin-inline-start:auto}
+.tohome,header button{display:inline-flex;align-items:center;gap:6px;color:#F1ECE5;text-decoration:none;background:none;border:1px solid rgba(241,236,229,.45);border-radius:8px;padding:5px 11px;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
+.tohome svg,header button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tohome:hover,header button:hover{background:var(--blue)}
+:focus-visible{outline:3px solid var(--steel);outline-offset:2px}button{font:inherit;color:inherit;cursor:pointer}
+main.in{padding-block:20px 60px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--edge);overflow-x:auto;scrollbar-width:none}.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;white-space:nowrap}
+.tabs [aria-selected=true]{border-color:var(--red);font-weight:700}
+.note{background:var(--sand);border-inline-start:5px solid var(--red);border-radius:8px;padding:11px 16px;margin:16px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0 0}.tile{background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-align:start;display:block;width:100%}
+button.tile:hover{border-color:var(--edge)}.tile span{display:block;color:var(--blue);font-size:14px}.tile b{display:block;font-size:28px;line-height:1.25}.tile.r b{color:var(--red)}
+.box{background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-top:16px}.box h2{margin:0 0 2px;font-size:19px}.sub{color:var(--blue);font-size:14px;margin:0 0 12px}
+.scr{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{font-size:14px;color:var(--ink);background:var(--sand);white-space:nowrap}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}.neg{color:var(--red);font-weight:700}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.tag{display:inline-block;font-size:13px;border-radius:5px;padding:1px 8px;background:var(--sand);white-space:nowrap}.tag.r{background:var(--red);color:#FFFFFF}.tag.b{background:var(--blue);color:#FFFFFF}
+.list{margin:0;padding:0;list-style:none}.list li{padding:9px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}.lnk{background:none;border:0;padding:0;text-decoration:underline;color:var(--blue)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center}.bars div{display:grid;gap:2px}.bar{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}.bar i{height:14px;border-radius:0;border-start-end-radius:4px;border-end-end-radius:4px;min-width:2px}
+.goal{display:flex;gap:2px;height:34px;margin:6px 0 10px}.goal i{border-radius:4px;min-width:3px}
+.mini{min-width:130px;display:grid;gap:2px}.mini i{display:block;height:9px;border-start-end-radius:4px;border-end-end-radius:4px;min-width:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.seg button{background:#FFFFFF;border:1px solid var(--edge);border-radius:20px;padding:5px 16px}.seg button[aria-pressed=true]{background:var(--ink);color:#FFFFFF;border-color:var(--ink)}
+#chart{position:relative}#chart svg{display:block;width:100%;height:auto;touch-action:pan-y}#tip{position:absolute;top:0;background:var(--ink);color:#FFFFFF;border-radius:8px;padding:7px 11px;font-size:14px;pointer-events:none;white-space:nowrap}
+details summary{cursor:pointer}details div{padding:3px 0}bdi{unicode-bidi:isolate}.gate{text-align:center;padding:60px 0}.btn{background:var(--red);color:#FFFFFF;border:0;border-radius:8px;padding:9px 22px}
+@media(max-width:800px){#who{margin:0}.stack thead{display:none}.stack,.stack tbody,.stack tfoot,.stack tr,.stack td{display:block;width:100%}.stack tr{padding:10px 0;border-bottom:1px solid var(--edge)}.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:14px}.stack td[data-l]:before{content:attr(data-l);color:var(--blue);flex:none}.stack td:empty,.stack td:has(>div:empty){display:none}.stack tbody td:first-child{font-weight:700;font-size:17px}.stack tbody td:first-child:before{display:none}.stack td>div{min-width:0;overflow-wrap:anywhere}.box{padding:14px}.tile b{font-size:24px}.tiles{grid-template-columns:1fr 1fr}}
+@media print{header{position:static}.tohome,header button,.seg{display:none}.box{break-inside:avoid}}
+</style></head><body>
+<header><div class="in"><a class="tohome" href="/" title="חזרה למסך הראשי של כל הדשבורדים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>כל הדשבורדים</a><h1>כלכלת החברה</h1><small id="asof"></small><small id="who"></small><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>רענון</button></div></header>
+<main class="in" id="app"></main>
+<script src="config.js?v=20261229-101752"></script><script src="vendor/msal-browser.min.js"></script><script src="calc.js?v=20261229-101752"></script><script src="app.js?v=20261229-101752"></script>
+</body></html>
