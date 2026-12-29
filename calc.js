@@ -21,11 +21,11 @@ function debts(D,S){
 /* three months ahead: what is known, plus an average for supplier payments that nobody has billed yet */
 function cash(D,S){
   const from=D.today,m0=from.slice(0,7),end=monthEnd(nextM(m0,3)),ev=[],out=[],exec=new Set(D.projects.map(p=>p.no)),nm=Object.fromEntries(D.projects.map(p=>[p.no,p.name]));
-  const put=(date,what,v,kind)=>{if(date>=from&&date<=end&&Math.abs(v)>=1)ev.push({date,what,in:v>0?v:0,out:v<0?-v:0,kind})};
+  const put=(date,what,v,kind,who)=>{if(date>=from&&date<=end&&Math.abs(v)>=1)ev.push({date,what,in:v>0?v:0,out:v<0?-v:0,kind,who})};
   const od=D.invoices.filter(i=>i.left>5&&add(i.date,S.termDays)<from),ok=D.invoices.filter(i=>i.left>5&&!od.includes(i));
-  for(const i of ok)put(work(add(i.date,S.termDays)),`${i.cust}, חשבונית ${i.num.slice(-5).replace(/^0+/,'')}`,i.left*(1-S.caution),'invoice');
+  for(const i of ok)put(work(add(i.date,S.termDays)),`${i.cust}, חשבונית ${i.num.slice(-5).replace(/^0+/,'')}`,i.left*(1-S.caution),'invoice',i.cust);
   const L=D.left.filter(l=>exec.has(l.no)),dated=L.filter(l=>l.date&&!l.dup);
-  for(const l of dated){const d=work(add(l.date<from?from:l.date,S.stageDays));put(d,`${nm[l.no]}: ${l.what}`,l.sum*(1+S.vat),'stage')}
+  for(const l of dated){const d=work(add(l.date<from?from:l.date,S.stageDays));put(d,`${nm[l.no]}: ${l.what}`,l.sum*(1+S.vat),'stage',nm[l.no])}
   const full=Object.entries(D.flow).filter(([m])=>m<m0&&m>=nextM(m0,-11)),avg=full.length?sum(full,([,v])=>v[1])/full.length:0;
   let prev='0000',known=0,guess=0;
   for(let k=0;k<=3;k++){const m=nextM(m0,k),M=mondays(m),w=M.length===5?[S.mondays[0],S.mondays[1],S.mondays[2],.03,S.mondays[1]]:S.mondays;

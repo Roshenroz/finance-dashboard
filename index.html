@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="כלכלת החברה">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#262E40">
 <style>
-:root{--ink:#262E40;--blue:#5C6B89;--red:#9C4E3F;--bg:#F0F1F4;--sand:#F1ECE5;--steel:#7086A8;--line:rgba(92,107,137,.28);--edge:rgba(92,107,137,.55)}
+:root{--ink:#262E40;--blue:#5C6B89;--red:#9C4E3F;--bg:#F0F1F4;--sand:#F1ECE5;--steel:#7086A8;--green:#2F7A4E;--line:rgba(92,107,137,.28);--edge:rgba(92,107,137,.55)}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Ezer Alchemist",Assistant,"Segoe UI",Arial,sans-serif}
 .in{max-width:1240px;margin:auto;padding:0 20px}header{background:var(--ink);color:#FFFFFF;border-bottom:4px solid var(--red);position:sticky;top:0;z-index:5}
 header .in{display:flex;align-items:center;gap:8px 14px;padding-block:14px;flex-wrap:wrap}h1{font-size:22px;margin:0}header small{color:var(--sand)}#who{margin-inline-start:auto}
@@ -16,7 +16,7 @@ main.in{padding-block:20px 60px}.tabs{display:flex;gap:4px;border-bottom:1px sol
 .tabs [aria-selected=true]{border-color:var(--red);font-weight:700}
 .note{background:var(--sand);border-inline-start:5px solid var(--red);border-radius:8px;padding:11px 16px;margin:16px 0 0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0 0}.tile{background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-align:start;display:block;width:100%}
-button.tile:hover{border-color:var(--edge)}.tile span{display:block;color:var(--blue);font-size:14px}.tile b{display:block;font-size:28px;line-height:1.25}.tile.r b{color:var(--red)}
+button.tile:hover{border-color:var(--edge)}.tile span{display:block;color:var(--blue);font-size:14px}.tile b{display:block;font-size:28px;line-height:1.25}.tile.r b{color:var(--red)}.tile.g b,.pos{color:var(--green)}
 .box{background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-top:16px}.box h2{margin:0 0 2px;font-size:19px}.sub{color:var(--blue);font-size:14px;margin:0 0 12px}
 .scr{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{font-size:14px;color:var(--ink);background:var(--sand);white-space:nowrap}
 .n{font-variant-numeric:tabular-nums;white-space:nowrap}.neg{color:var(--red);font-weight:700}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
@@ -31,8 +31,12 @@ button.tile:hover{border-color:var(--edge)}.tile span{display:block;color:var(--
 details summary{cursor:pointer}details div{padding:3px 0}bdi{unicode-bidi:isolate}.gate{text-align:center;padding:60px 0}.btn{background:var(--red);color:#FFFFFF;border:0;border-radius:8px;padding:9px 22px}
 @media(max-width:800px){#who{margin:0}.stack thead{display:none}.stack,.stack tbody,.stack tfoot,.stack tr,.stack td{display:block;width:100%}.stack tr{padding:10px 0;border-bottom:1px solid var(--edge)}.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:14px}.stack td[data-l]:before{content:attr(data-l);color:var(--blue);flex:none}.stack td:empty,.stack td:has(>div:empty){display:none}.stack tbody td:first-child{font-weight:700;font-size:17px}.stack tbody td:first-child:before{display:none}.stack td>div{min-width:0;overflow-wrap:anywhere}.box{padding:14px}.tile b{font-size:24px}.tiles{grid-template-columns:1fr 1fr}}
 @media print{header{position:static}.tohome,header button,.seg{display:none}.box{break-inside:avoid}}
+dialog{border:0;border-radius:12px;padding:20px 22px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink)}dialog::backdrop{background:rgba(38,46,64,.5)}dialog h2{margin:0 0 12px;font-size:20px}
+.f{display:block;margin:0 0 12px}.f>span,.f>summary{display:block;font-size:14px;color:var(--blue);margin-bottom:3px}.f select,.f input[data-x]{font:inherit;color:inherit;width:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;background:#FFFFFF}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+details.f{border:1px solid var(--edge);border-radius:8px;padding:8px 10px}details.f>summary{margin:0;color:var(--ink);font-size:16px;cursor:pointer;display:list-item}.opts{max-height:190px;overflow:auto;margin-top:6px}.opts label{display:flex;gap:8px;align-items:center;padding:4px 0}.opts input{width:18px;height:18px;accent-color:var(--blue)}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.act button{border-radius:8px;padding:8px 18px;border:1px solid var(--edge);background:#FFFFFF}.act .go{background:var(--ink);color:#FFFFFF;border-color:var(--ink)}.act .go:disabled{opacity:.45;cursor:default}
 </style></head><body>
-<header><div class="in"><a class="tohome" href="/" title="חזרה למסך הראשי של כל הדשבורדים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>כל הדשבורדים</a><h1>כלכלת החברה</h1><small id="asof"></small><small id="who"></small><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>רענון</button></div></header>
-<main class="in" id="app"></main>
-<script src="config.js?v=20261229-105101"></script><script src="vendor/msal-browser.min.js"></script><script src="calc.js?v=20261229-105101"></script><script src="app.js?v=20261229-105101"></script>
+<header><div class="in"><a class="tohome" href="/" title="חזרה למסך הראשי של כל הדשבורדים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>כל הדשבורדים</a><h1>כלכלת החברה</h1><small id="asof"></small><small id="who"></small><button id="export" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>ייצוא</button><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>רענון</button></div></header>
+<main class="in" id="app"></main><dialog id="xp" aria-labelledby="xph"></dialog>
+<script src="config.js?v=20261229-110702"></script><script src="vendor/msal-browser.min.js"></script><script src="calc.js?v=20261229-110702"></script><script src="export.js?v=20261229-110702"></script><script src="app.js?v=20261229-110702"></script>
 </body></html>
