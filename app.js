@@ -15,7 +15,7 @@ const tile=(v,l,s,o={})=>{const g=o.go?`button data-go="${o.go}"`:'div';return `
 const box=(h,s,b)=>`<section class="box"><h2>${h}</h2>${s?`<p class="sub">${s}</p>`:''}${b}</section>`;
 const table=(H,rows,foot)=>`<div class="scr"><table class="stack"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${H[i]}"><div>${c}</div></td>`).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr>${foot.map((c,i)=>c===''?'<td></td>':`<td data-l="${H[i]}">${c}</td>`).join('')}</tr></tfoot>`:''}</table></div>`;
 const payNote=()=>D.payroll?`<div class="note"><b>התחזית כוללת שכר.</b> סך עלות השכר נכנס כסכום אחד לחודש, ${num(D.payroll.avg)}, ב-8 לחודש: הממוצע של ${mon(D.payroll.from)} עד ${mon(D.payroll.to)}. זו הערכה, והסכום בפועל משתנה מחודש לחודש.</div>`:'<div class="note"><b>התחזית היא לפני שכר,</b> כי עלות השכר לא נמצאה באודו. היתרות בפועל יהיו נמוכות יותר.</div>';
-const TABS=[['home','סקירה'],['cash','תזרים'],['goal','יעד ומכירות'],['proj','פרויקטים ותקציב'],['bill','חיובים'],['debt','חובות לקוחות']];
+const TABS=[['home','בית'],['cash','תזרים'],['goal','יעד ומכירות'],['proj','פרויקטים ותקציב'],['bill','חיובים'],['debt','חובות לקוחות']];
 const pair=(rows,a,b)=>{const m=Math.max(1,...rows.flatMap(r=>[r[1],r[2]??0]));const one=(v,c)=>`<span class="bar"><i style="width:${(v/m*74).toFixed(1)}%;background:var(--${c})"></i>${sh(v)}</span>`;
   return `${b?`<div class="key"><span><i style="background:var(--go)"></i>${a}</span><span><i style="background:var(--red)"></i>${b}</span></div>`:''}<div class="bars">${rows.map(r=>`<span>${r[0]}</span><div>${one(r[1],'go')}${b?one(r[2],'red'):''}</div>`).join('')}</div>`};
 const STATE={over:'<span class="tag r">חריגה מהתקציב</span>',ahead:'<span class="tag w">העלויות מקדימות</span>',ok:'<span class="tag ok">תקין</span>',fixed:'<span class="tag">עלות ועוד אחוז קבוע</span>'};
@@ -98,10 +98,12 @@ const VIEW={home,cash,goal,proj,bill,debt};
 function draw(){
   R=F.calc(D);const at=new Date(D.at);$('asof').textContent='נכון ל-'+dmy(F.local(at))+' '+at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   const old=(Date.now()-at)/36e5>36,w=[...(old?['הנתונים לא התעדכנו יותר מיום וחצי.']:[]),...D.warn.map(x=>x+'.')];
-  app.innerHTML=`<div class="tabs" role="tablist">${TABS.map(([k,t])=>`<button role="tab" data-go="${k}" aria-selected="${k===tab}">${t}</button>`).join('')}</div>${w.length?`<div class="note">${w.map(esc).join(' ')}</div>`:''}${VIEW[tab]()}<p class="sub rule">ירוק: לטובתנו (נכנס, בפלוס, הושג, נשאר). אדום: דורש תשומת לב (יוצא, במינוס, חסר, באיחור, חריגה).</p>`;drawChart();
-  const s=app.querySelector('[aria-selected=true]');s.parentElement.scrollLeft+=s.getBoundingClientRect().left-s.parentElement.getBoundingClientRect().left-60}
-const fromHash=()=>{const k=location.hash.slice(1);tab=VIEW[k]?k:'home';if(D){draw();scrollTo(0,0)}};
+  app.innerHTML=`${w.length?`<div class="note">${w.map(esc).join(' ')}</div>`:''}${VIEW[tab]()}<p class="sub rule">ירוק: לטובתנו (נכנס, בפלוס, הושג, נשאר). אדום: דורש תשומת לב (יוצא, במינוס, חסר, באיחור, חריגה).</p>`;drawChart();
+  $('tabs').innerHTML=TABS.map(([k,t])=>`<button data-go="${k}"${k===tab?' aria-current="page"':''}>${k==='home'?HOUSE:''}${t}</button>`).join('');$('sub').hidden=tab==='home'&&!past.length}
+const HOUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>',past=[];let undo=false;   // past: the tabs that were open before this one, for "חזרה"
+const fromHash=()=>{const k=location.hash.slice(1);n=VIEW[k]?k:'home';if(D&&n!==tab)undo?past.pop():past.push(tab);undo=false;tab=n;if(D){draw();scrollTo(0,0)}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-span],[data-only]');if(!b)return;if(b.dataset.go){location.hash=b.dataset.go;return}const y=scrollY;if(b.dataset.span)span=b.dataset.span;else only=b.dataset.only;draw();scrollTo(0,y)});
+$('tabs').onclick=e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go};$('back').onclick=()=>{undo=past.length>0;location.hash=past.at(-1)||'home'};
 addEventListener('hashchange',fromHash);let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(drawChart,150)});
 function gate(text,label,fn){app.innerHTML=`<div class="gate"><p>${esc(text)}</p>${label?`<button class="btn">${label}</button>`:''}</div>`;if(label)app.querySelector('button').onclick=fn}
 async function run(){try{D=await load();fromHash();$('export').hidden=false}catch(e){if(!D)gate(e.message,'לנסות שוב',run);else alert(e.message)}}
@@ -114,7 +116,7 @@ async function start(){
   if(window.DEMO){load=async()=>window.DEMO;return run()}
   const m=new msal.PublicClientApplication({auth:{clientId:C.clientId,authority:'https://login.microsoftonline.com/'+C.tenantId,redirectUri:C.redirectUri},cache:{cacheLocation:'localStorage'}}),login=()=>m.loginRedirect({scopes:C.scopes});
   try{await m.initialize();const r=await m.handleRedirectPromise();if(r?.account)m.setActiveAccount(r.account)}catch(e){return gate('הכניסה לא הצליחה: '+e.message,'כניסה עם Microsoft',login)}
-  const a=m.getActiveAccount()||m.getAllAccounts()[0];if(!a)return gate('נכנסים עם חשבון ה-Microsoft של החברה.','כניסה עם Microsoft',login);m.setActiveAccount(a);$('who').textContent=a.name||a.username;
+  const a=m.getActiveAccount()||m.getAllAccounts()[0];if(!a)return gate('נכנסים עם חשבון ה-Microsoft של החברה.','כניסה עם Microsoft',login);m.setActiveAccount(a);$('who').innerHTML=`${esc(a.name||a.username)} · <button id="out">יציאה</button>`;$('out').onclick=()=>m.logoutRedirect();
   load=async()=>{let k;try{k=(await m.acquireTokenSilent({scopes:C.scopes,account:a})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError)await m.acquireTokenRedirect({scopes:C.scopes,account:a});throw e}
     const r=await fetch(`https://graph.microsoft.com/v1.0/drives/${C.driveId}/items/${C.itemId}/content`,{headers:{Authorization:'Bearer '+k},cache:'no-store'});
     if(!r.ok)throw new Error([403,404].includes(r.status)?'אין לך הרשאה לדשבורד הזה. אפשר לפנות למשרד.':'שגיאה מול Microsoft ('+r.status+')');const d=await r.json();if(d.schema!==1)throw new Error('קובץ הנתונים לא תקין');return d};
