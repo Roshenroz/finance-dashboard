@@ -1,5 +1,5 @@
 /* All the arithmetic, apart from the page, so tests/calc.test.js can check it. D = data/finance.json (built by src/pull.py).
-   Nothing here knows about payroll: it is not in the data (D-002). Every balance after today is BEFORE payroll. */
+   Payroll is one average month (D-006), paid on the 8th, or on the working day before it. */
 (function(root){
 const day=86400000,sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0),add=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*day).toISOString().slice(0,10),dow=d=>new Date(d+'T00:00Z').getUTCDay();
 const gap=(a,b)=>Math.round((Date.parse(b+'T00:00Z')-Date.parse(a+'T00:00Z'))/day),work=d=>{while([5,6].includes(dow(d)))d=add(d,1);return d};
@@ -30,15 +30,16 @@ function cash(D,S){
   let prev='0000',known=0,guess=0;
   for(let k=0;k<=3;k++){const m=nextM(m0,k),M=mondays(m),w=M.length===5?[S.mondays[0],S.mondays[1],S.mondays[2],.03,S.mondays[1]]:S.mondays;
     M.forEach((d,i)=>{if(d<from||d>end)return;const b=sum(D.bills.filter(x=>x.due>prev&&x.due<=d),x=>x.sum),v=Math.max(b,avg*w[i]);prev=d;known+=b;guess+=v-b;put(d,v>b?`ספקים (ידוע ${Math.round(b/1000).toLocaleString('he-IL')} אלף, השאר לפי הממוצע)`:'ספקים, לפי החשבוניות באודו',-v,'supplier')});
+    if(D.payroll){let d=m+'-08';while([5,6].includes(dow(d)))d=add(d,-1);put(d,'סך עלות שכר, לפי הממוצע',-D.payroll.avg,'payroll')}
     for(const f of S.fixedOut)put(f.day>=31?monthEnd(m):`${m}-${String(f.day).padStart(2,'0')}`,f.what,-f.sum,'fixed')}
   for(const f of S.onceOut)put(f.date,f.what,-f.sum,'fixed');
   ev.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:b.in-a.in);
   const open=sum(D.bank,b=>b.bal),line=sum(Object.values(S.facility));let bal=open;for(const e of ev){bal+=e.in-e.out;e.bal=bal}
   const months=[0,1,2,3].map(k=>{const m=nextM(m0,k),E=ev.filter(e=>e.date.startsWith(m)),before=ev.filter(e=>e.date<m+'-01').at(-1)?.bal??open;let low=before,lowDate=null;for(const e of E)if(E[E.findLastIndex(x=>x.date===e.date)]===e&&e.bal<low){low=e.bal;lowDate=e.date}
-    return {m,open:before,in:sum(E,e=>e.in),out:sum(E,e=>e.out),end:E.at(-1)?.bal??before,low,lowDate}});
+    return {m,open:before,in:sum(E,e=>e.in),out:sum(E,e=>e.out),pay:sum(E.filter(e=>e.kind==='payroll'),e=>e.out),end:E.at(-1)?.bal??before,low,lowDate}});
   const undated=L.filter(l=>!l.date),dup=L.filter(l=>l.dup),off=D.left.filter(l=>!exec.has(l.no)&&l.date),days=[];for(const e of ev){if(days.at(-1)?.date===e.date)days.at(-1).ev.push(e),days.at(-1).bal=e.bal;else days.push({date:e.date,ev:[e],bal:e.bal})}
-  const daysEnd=days.map(d=>({...d,in:sum(d.ev,e=>e.in),out:sum(d.ev,e=>e.out)})),short=daysEnd.find(d=>d.bal+line<0),low=daysEnd.reduce((a,d)=>!a||d.bal<a.bal?d:a,null);
-  return {from,end,open,line,avg,known,guess,ev,days:daysEnd,months,short,low,
+  const daysEnd=days.map(d=>({...d,in:sum(d.ev,e=>e.in),out:sum(d.ev,e=>e.out)})),short=daysEnd.find(d=>d.bal+line<0),minus=daysEnd.find(d=>d.bal<0),low=daysEnd.reduce((a,d)=>!a||d.bal<a.bal?d:a,null);
+  return {from,end,open,line,avg,known,guess,ev,days:daysEnd,months,short,minus,low,
     excluded:[['חשבוניות לקוח שעבר מועד התשלום שלהן',sum(od,i=>i.left),`${od.length} חשבוניות. ייכנסו לתחזית רק כשיהיה מועד תשלום.`],['מקדם זהירות על חשבוניות פתוחות',sum(ok,i=>i.left)*S.caution,`${S.caution*100}% הופחתו מ-${ok.length} חשבוניות שעוד לא הגיע מועדן.`],
       ['שלבים בלי תאריך צפוי בפרויקטים שבביצוע',sum(undated,l=>l.sum)*(1+S.vat),`${undated.length} שורות בהזמנות. ייכנסו לתחזית כשיהיה להן תאריך באודו.`],['שלבים עם תאריך בפרויקטים שאינם בביצוע',sum(off,l=>l.sum)*(1+S.vat),`${off.length} שורות, רובן תכנון, בדק ופרויקטים ישנים.`],
       ...(dup.length?[['שלבים שכנראה כבר חויבו בנפרד',sum(dup,l=>l.sum)*(1+S.vat),`${dup.length} שורות שיש להן חשבונית באותו סכום בלי קישור להזמנה.`]]:[])]}}
