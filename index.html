@@ -22,10 +22,10 @@ button.tile:hover{border-color:var(--edge)}.tile span{display:block;color:var(--
 .n{font-variant-numeric:tabular-nums;white-space:nowrap}.neg{color:var(--red);font-weight:700}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .tag{display:inline-block;font-size:13px;border-radius:5px;padding:1px 8px;background:var(--sand);white-space:nowrap}.tag.r{background:var(--red);color:#FFFFFF}.tag.b{background:var(--blue);color:#FFFFFF}
 .list{margin:0;padding:0;list-style:none}.list li{padding:9px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}.lnk{background:none;border:0;padding:0;text-decoration:underline;color:var(--blue)}
-.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
-.bars{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center}.bars div{display:grid;gap:2px}.bar{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}.bar i{height:14px;border-radius:0;border-start-end-radius:4px;border-end-end-radius:4px;min-width:2px}
-.goal{display:flex;gap:2px;height:34px;margin:6px 0 10px}.goal i{border-radius:4px;min-width:3px}
-.mini{min-width:130px;display:grid;gap:2px}.mini i{display:block;height:9px;border-start-end-radius:4px;border-end-end-radius:4px;min-width:2px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center}.bars div{display:grid;gap:2px}.bar{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}.bar i{height:14px;border-radius:7px;min-width:14px}
+.goal{display:flex;gap:2px;height:34px;margin:6px 0 10px}.goal i{border-radius:4px;min-width:3px}.goal i:first-child{border-start-start-radius:17px;border-end-start-radius:17px}.goal i:last-child{border-start-end-radius:17px;border-end-end-radius:17px}
+.mini{min-width:130px;display:grid;gap:2px}.mini i{display:block;height:9px;border-radius:5px;min-width:9px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.seg button{background:#FFFFFF;border:1px solid var(--edge);border-radius:20px;padding:5px 16px}.seg button[aria-pressed=true]{background:var(--ink);color:#FFFFFF;border-color:var(--ink)}
 #chart{position:relative}#chart svg{display:block;width:100%;height:auto;touch-action:pan-y}#tip{position:absolute;top:0;background:var(--ink);color:#FFFFFF;border-radius:8px;padding:7px 11px;font-size:14px;pointer-events:none;white-space:nowrap}
 details summary{cursor:pointer}details div{padding:3px 0}bdi{unicode-bidi:isolate}.gate{text-align:center;padding:60px 0}.btn{background:var(--red);color:#FFFFFF;border:0;border-radius:8px;padding:9px 22px}
@@ -34,5 +34,5 @@ details summary{cursor:pointer}details div{padding:3px 0}bdi{unicode-bidi:isolat
 </style></head><body>
 <header><div class="in"><a class="tohome" href="/" title="חזרה למסך הראשי של כל הדשבורדים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>כל הדשבורדים</a><h1>כלכלת החברה</h1><small id="asof"></small><small id="who"></small><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>רענון</button></div></header>
 <main class="in" id="app"></main>
-<script src="config.js?v=20261229-104851"></script><script src="vendor/msal-browser.min.js"></script><script src="calc.js?v=20261229-104851"></script><script src="app.js?v=20261229-104851"></script>
+<script src="config.js?v=20261229-105101"></script><script src="vendor/msal-browser.min.js"></script><script src="calc.js?v=20261229-105101"></script><script src="app.js?v=20261229-105101"></script>
 </body></html>
