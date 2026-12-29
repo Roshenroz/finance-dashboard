@@ -9,7 +9,7 @@ const mondays=m=>{const o=[];for(let d=m+'-01',e=monthEnd(m);d<=e;d=add(d,1))if(
 function projects(D,S){return D.projects.map(p=>{
   const L=D.left.filter(l=>l.no===p.no),rem=sum(L,l=>l.sum),fixed=S.fixed[p.no]!=null,r=(S.fixed[p.no]??S.rates[p.no]??S.avg)/100,contract=p.cr+rem,budget=contract*(1-r);
   const billed=contract?p.cr/contract:0,used=budget?p.db/budget:0,collected=p.cr-p.ar/(1+S.vat),paid=p.db-p.ap,after=collected-paid-collected*r;
-  return {...p,rem,r,fixed,contract,budget,room:budget-p.db,billed,used,after,late:!!p.dl&&p.dl<D.today,lateBill:sum(L.filter(l=>l.date&&l.date<D.today),l=>l.sum),
+  return {...p,rem,oroom:p.odoo?p.odoo.cost-p.db:null,grew:p.odoo?contract-p.odoo.income:null,r,fixed,contract,budget,room:budget-p.db,billed,used,after,late:!!p.dl&&p.dl<D.today,lateBill:sum(L.filter(l=>l.date&&l.date<D.today),l=>l.sum),
     state:fixed?'fixed':used>1?'over':used>billed+.03?'ahead':'ok'}})}
 
 function debts(D,S){

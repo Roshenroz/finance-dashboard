@@ -24,7 +24,7 @@ function home(){
   if(t.gap)li.push(go('goal',`יעד המכירות לא צפוי להתממש: הצפי הוא ${sh(t.forecast)}, וחסרים ${sh(t.gap)}.`));
   if(c.minus)li.push(go('cash',`היתרה בבנקים צפויה לרדת מתחת לאפס ב-${dm(c.minus.date)}${c.short?`, ולעבור גם את המסגרת ב-${dm(c.short.date)}`:''}. ${D.payroll?'התחזית כוללת שכר.':'התחזית היא לפני שכר.'}`));
   if(R.we.length)li.push(go('cash',`אנחנו מממנים ${R.we.length} פרויקטים מהקופה: ${R.we.map(p=>esc(p.name)+' '+sh(p.after)).join(', ')}.`));
-  if(bad.length)li.push(go('proj',`חריגה מתקציב העלויות: ${names(bad)}.`));if(ah.length)li.push(go('proj',`העלויות מקדימות את החיוב: ${names(ah)}.`));
+  if(bad.length)li.push(go('proj',`חריגה מתקציב העלויות, לפי ההערכה: ${names(bad)}.`));if(ah.length)li.push(go('proj',`העלויות מקדימות את החיוב: ${names(ah)}.`));
   if(late.length)li.push(go('proj',`מועד המסירה עבר והפרויקט עדיין בביצוע: ${names(late)}.`));
   if(R.bill.past.length)li.push(go('bill',`${R.bill.past.length} שלבים שהתאריך שלהם עבר ועוד לא חויבו, ${sh(R.bill.pastSum)} לפני מע"מ.`));
   if(d.act)li.push(go('debt',`חובות שלא ייכנסו בלי טיפול: ${sh(d.act)}.`));
@@ -69,11 +69,12 @@ function goal(){
   ${box('הכנסות לפי חודש','לפני מע"מ',pair(Object.entries(D.income).map(([m,v])=>[mon(m),v])))}`}
 
 function proj(){
-  const P=[...R.P].sort((a,b)=>({over:0,ahead:1,ok:2,fixed:3}[a.state]-{over:0,ahead:1,ok:2,fixed:3}[b.state])||b.used-b.billed-a.used+a.billed),reg=P.filter(p=>!p.fixed),g={};for(const p of P)(g[p.group]=g[p.group]||[]).push(p.name);const o=D.otherStages;
+  const P=[...R.P].sort((a,b)=>({over:0,ahead:1,ok:2,fixed:3}[a.state]-{over:0,ahead:1,ok:2,fixed:3}[b.state])||b.used-b.billed-a.used+a.billed),reg=P.filter(p=>!p.fixed),g={};for(const p of P)(g[p.group]=g[p.group]||[]).push(p.name);const o=D.otherStages,ob=P.filter(p=>p.odoo).sort((a,b)=>a.oroom-b.oroom);
   return `<div class="tiles">${['שלד','תשתיות','טיח','גמרים','מסירה'].filter(k=>g[k]).map(k=>tile(g[k].length,k,g[k].map(esc).join(', '))).join('')}</div>
-  ${box(`${P.length} פרויקטים בביצוע`,`${o['בדק']||0} פרויקטים נוספים בבדק. השלב ומועד המסירה מגיעים מחוברת הפרויקטים. הרווחיות הצפויה היא ${D.settings.avg}%, חוץ מפרויקטים שנקבעה להם רווחיות אחרת.`,`<div class="key"><span><i style="background:var(--steel)"></i>חויב מהחוזה</span><span><i style="background:var(--red)"></i>נוצל מתקציב העלויות</span></div>`+
-  table(['פרויקט','שלב','מסירה','מצב','חויב מול נוצל','חוזה','נשאר בתקציב','הלקוח חייב'],P.map(p=>[`<span><b>${esc(p.name)}</b> <span class="sub">${p.no}</span></span>`,esc(p.stage),p.dl?dm(p.dl)+(p.late?' <span class="tag r">עבר</span>':''):'לא נרשם',STATE[p.state],
+  ${box(`${P.length} פרויקטים בביצוע`,`${o['בדק']||0} פרויקטים נוספים בבדק. השלב ומועד המסירה מגיעים מחוברת הפרויקטים. חוזה, חיוב, עלויות וחוב מגיעים מאודו. תקציב העלויות הוא הערכה, לפי רווחיות צפויה של ${D.settings.avg}%, חוץ מפרויקטים שנקבעה להם רווחיות אחרת.`,`<div class="key"><span><i style="background:var(--steel)"></i>חויב מהחוזה</span><span><i style="background:var(--red)"></i>נוצל מתקציב העלויות (הערכה)</span></div>`+
+  table(['פרויקט','שלב','מסירה','מצב','חויב מול נוצל','חוזה','נשאר בתקציב (הערכה)','הלקוח חייב'],P.map(p=>[`<span><b>${esc(p.name)}</b> <span class="sub">${p.no}</span></span>`,esc(p.stage),p.dl?dm(p.dl)+(p.late?' <span class="tag r">עבר</span>':''):'לא נרשם',STATE[p.state],
     `<span class="mini" title="חויב ${pc(p.billed)}, נוצל ${pc(p.used)}"><i style="width:${Math.min(100,p.billed*100)}%;background:var(--steel)"></i><i style="width:${Math.min(100,p.used*100)}%;background:var(--red)"></i><small>${pc(p.billed)} מול ${pc(p.used)}</small></span>`,num(p.contract),p.fixed?'לא רלוונטי':num(p.room),p.ar>5?num(p.ar):'אין']),['סה"כ, בלי עלות ועוד אחוז','','','','',num(F.sum(reg,p=>p.contract)),num(F.sum(reg,p=>p.room)),num(F.sum(P,p=>p.ar))]))}
+  ${ob.length?box('תקציב העלויות שרשום באודו',`${ob.length} מתוך ${P.length} הפרויקטים. התקציב באודו לא מתעדכן לבד כשנוספות תוספות לחוזה, ולכן חלק מהחריגה יכול להיות תוספות.`,table(['פרויקט','תקציב באודו','עודכן באודו','עלויות עד היום','נשאר לפי אודו','נשאר לפי ההערכה','החוזה גדל מאז ב-'],ob.map(p=>[`<b>${esc(p.name)}</b>`,num(p.odoo.cost),dm(p.odoo.upd),num(p.db),num(p.oroom),p.fixed?'לא רלוונטי':num(p.room),p.odoo.income?num(p.grew):'לא ידוע']))):''}
   <p class="sub">חוזה: מה שחויב ועוד מה שנשאר לחייב לפי ההזמנות באודו, לפני מע"מ. "הלקוח חייב" כולל מע"מ.</p>`}
 
 const rawName=l=>D.projects.find(p=>p.no===l.no)?.name||l.proj.replace(/^\s*\d{5}\s*(\(\d{5}\))?\s*\|?\s*/,''),nameOf=l=>esc(rawName(l));
