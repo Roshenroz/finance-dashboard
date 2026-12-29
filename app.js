@@ -103,29 +103,9 @@ addEventListener('hashchange',fromHash);let rs;addEventListener('resize',()=>{cl
 function gate(text,label,fn){app.innerHTML=`<div class="gate"><p>${esc(text)}</p>${label?`<button class="btn">${label}</button>`:''}</div>`;if(label)app.querySelector('button').onclick=fn}
 async function run(){try{D=await load();fromHash();$('export').hidden=false}catch(e){if(!D)gate(e.message,'לנסות שוב',run);else alert(e.message)}}
 
-/* export: what, which period, which values, summed by what -> an Excel file made here in the browser */
-const FIRST={home:'days',cash:'days',goal:'sales',proj:'projects',bill:'bill',debt:'debts'},xd=$('xp');let XS=null,xq=null;
-const xset=()=>XS[xq.id],xrows=()=>XP.filter(xset(),xq);
-function openExport(){XS=XP.sets(D,R,rawName,tidy);xq={id:FIRST[tab],from:'',to:'',pick:{},by:''};drawExport();xd.showModal()}
-function drawExport(){const s=xset();
-  xd.innerHTML=`<h2 id="xph">ייצוא לאקסל</h2><label class="f"><span>מה לייצא</span><select data-x="id">${Object.entries(XS).map(([k,v])=>`<option value="${k}"${k===xq.id?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
-  <div class="two">${[['from','מתאריך'],['to','עד תאריך']].map(([k,l])=>`<label class="f"><span>${l}</span><input data-x="${k}" inputmode="numeric" dir="ltr" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off"></label>`).join('')}</div><p class="sub">התקופה היא לפי "${esc(s.cols[s.when][0])}". אפשר להשאיר ריק.</p>
-  ${s.dims.map(c=>`<details class="f" data-dim="${c}"><summary></summary><div class="opts">${[...new Set(s.rows.map(r=>r[c]))].sort((a,b)=>String(a).localeCompare(String(b),'he')).map((v,i)=>`<label><input type="checkbox" data-c="${c}" value="${esc(v)}">${esc(v)}</label>`).join('')}</div></details>`).join('')}
-  <label class="f"><span>סיכום לפי</span><select data-x="by"><option value="">בלי חלוקה, רק סה"כ</option>${s.dims.map(c=>`<option value="${c}">${esc(s.cols[c][0])}</option>`).join('')}<option value="month">חודש</option></select></label>
-  <p class="sub" id="xn" aria-live="polite"></p><div class="act"><button class="go" id="xgo">הורדה</button><button id="xno">ביטול</button></div>`;
-  $('xgo').onclick=download;$('xno').onclick=()=>xd.close();count()}
-function count(){const s=xset(),r=xrows(),z=XP.summary(s,r,'').foot;for(const d of xd.querySelectorAll('[data-dim]')){const n=(xq.pick[d.dataset.dim]||[]).length;d.firstChild.textContent=`${s.cols[d.dataset.dim][0]}: ${n?n+' נבחרו':'הכול'}`}
-  const wrong=xq.from===null||xq.to===null;$('xgo').disabled=wrong||!r.length;if(wrong){$('xn').textContent='התאריך לא תקין. כותבים יום/חודש/שנה, למשל 31/01/2027.';return}
-  $('xn').innerHTML=r.length?`${r.length===1?'שורה אחת':r.length+' שורות'}. ${s.sum.slice(0,3).map((c,i)=>`${esc(s.cols[c][0])}: ${num(z[i+2])}`).join(' · ')}`:'אין שורות שמתאימות לבחירה.'}
-/* 5/1/27 or 05.01.2027 -> 2027-01-05; '' when empty, null when it is not a date */
-const typed=s=>{s=s.trim();if(!s)return '';const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})$/);if(!m)return null;const d=`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,0)}-${m[1].padStart(2,0)}`,t=new Date(d+'T00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===d?d:null};
-xd.addEventListener('change',e=>{const t=e.target;if(t.dataset.x==='id'){xq={id:t.value,from:'',to:'',pick:{},by:''};return drawExport()}
-  if(t.dataset.x==='from'||t.dataset.x==='to'){xq[t.dataset.x]=typed(t.value);if(xq[t.dataset.x])t.value=dmy(xq[t.dataset.x])}else if(t.dataset.x)xq[t.dataset.x]=t.value;else if(t.dataset.c)xq.pick[t.dataset.c]=[...xd.querySelectorAll(`[data-c="${t.dataset.c}"]:checked`)].map(i=>i.value);count()});
-function download(){const s=xset(),r=xrows(),at=new Date(D.at),day=F.local(at),info=[['מה יוצא',s.name],['הנתונים נכונים ל',dmy(day)+' '+at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})],['תקופה',xq.from||xq.to?`${xq.from?'מ-'+dmy(xq.from):''} ${xq.to?'עד '+dmy(xq.to):''}`.trim():'הכול'],
-    ...s.dims.map(c=>[s.cols[c][0],(xq.pick[c]||[]).join(', ')||'הכול']),...(['days','months'].includes(xq.id)?[['שימו לב',D.payroll?'זו תחזית. היא כוללת שכר כסכום ממוצע אחד לחודש.':'זו תחזית לפני שכר.']]:[]),['לשימוש פנימי','הקובץ מכיל נתונים כספיים של החברה. הוא לא מוגן בהרשאות של הדשבורד.']];
-  const b=XP.xlsx([{name:'נתונים',cols:s.cols,rows:r},{name:'סיכום',...XP.summary(s,r,xq.by===''||xq.by==='month'?xq.by:+xq.by),plain:true},{name:'על הייצוא',cols:[['פרט','t'],['ערך','t']],rows:info,plain:true}]);
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`כלכלת החברה - ${s.name.replace(/[\\/:*?"<>|]/g,'')} - ${dmy(day).replaceAll('/','-')}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);xd.close()}
-$('export').onclick=openExport;
+const FIRST={home:'days',cash:'days',goal:'sales',proj:'projects',bill:'bill',debt:'debts'};
+$('export').onclick=()=>{const at=new Date(D.at);XP.open({title:'כלכלת החברה',first:FIRST[tab],asof:`נכון ל-${dmy(F.local(at))} ${at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`,sets:exportSets(D,R,rawName),
+  notes:id=>['days','months'].includes(id)?[['שימו לב',D.payroll?'זו תחזית. היא כוללת שכר כסכום ממוצע אחד לחודש.':'זו תחזית לפני שכר.']]:[]})};
 $('refresh').onclick=()=>load&&run();
 async function start(){
   if(window.DEMO){load=async()=>window.DEMO;return run()}
