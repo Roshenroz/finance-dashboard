@@ -3,7 +3,10 @@ const C=window.CFG||{},$=i=>document.getElementById(i),app=$('app');let D=null,R
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const full=x=>Math.round(Math.abs(x)).toLocaleString('he-IL'),num=x=>`<bdi dir="ltr" class="n${x<-.5?' neg':''}">${x<-.5?'−':''}${full(x)}</bdi>`;
 const abbr=x=>{const a=Math.abs(x);return (x<-.5?'−':'')+(a>=999500?(a/1e6).toFixed(2)+'M':a>=1000?Math.round(a/1000)+'K':Math.round(a))},sh=x=>`<bdi dir="ltr" class="n${x<-.5?' neg':''}">${abbr(x)}</bdi>`;
-const dm=d=>d?`<bdi dir="ltr">${d.slice(8)}.${d.slice(5,7)}${d.slice(0,4)===D.today.slice(0,4)?'':'.'+d.slice(2,4)}</bdi>`:'בלי תאריך',pc=x=>(x*100).toFixed(0)+'%';
+const dmy=d=>`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`;   // every date on the page: DD/MM/YYYY (D-007)
+// a full date that someone typed inside Odoo's text: the same format
+const txt=s=>esc(String(s??'').replace(/(?<![\d.\/*])(\d{1,2})[.\/](\d{1,2})[.\/](20\d\d|\d\d)(?![\d.\/*])/g,(x,a,b,y)=>+a&&+a<32&&+b&&+b<13?`${a.padStart(2,0)}/${b.padStart(2,0)}/${y.length===2?'20'+y:y}`:x));
+const dm=d=>d?`<bdi dir="ltr">${dmy(d)}</bdi>`:'בלי תאריך',pc=x=>(x*100).toFixed(0)+'%';
 const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],mon=m=>MON[+m.slice(5,7)-1]+(m.slice(0,4)===D.today.slice(0,4)?'':' '+m.slice(0,4));
 const tile=(v,l,s,o={})=>{const g=o.go?`button data-go="${o.go}"`:'div';return `<${g} class="tile${o.r?' r':''}"><span>${l}</span><b>${v}</b><span>${s||''}</span></${o.go?'button':'div'}>`};
 const box=(h,s,b)=>`<section class="box"><h2>${h}</h2>${s?`<p class="sub">${s}</p>`:''}${b}</section>`;
@@ -30,7 +33,7 @@ function cash(){
   const c=R.cash,to=span==='2w'?F.add(D.today,13):span==='m'?F.monthEnd(F.nextM(D.today,1)):c.end,days=c.days.filter(d=>d.date<=to),end=days.at(-1)?.bal??c.open,I=F.sum(days,d=>d.in),O=F.sum(days,d=>d.out),low=days.reduce((a,d)=>!a||d.bal<a.bal?d:a,null);
   const seg=(o,v,k)=>`<div class="seg">${o.map(([i,t])=>`<button data-${k}="${i}" aria-pressed="${v===i}">${t}</button>`).join('')}</div>`;
   const rows=days.map(d=>({...d,ev:d.ev.filter(e=>only==='all'||(only==='in'?e.in:e.out))})).filter(d=>d.ev.length);
-  const dayRow=d=>[`<b>${dm(d.date)}</b>`,d.in&&only!=='out'?num(d.in):'',d.out&&only!=='in'?num(-d.out):'',num(d.bal),`<details><summary>${d.ev.length===1?esc(d.ev[0].what):d.ev.length+' תנועות'}</summary>${d.ev.map(e=>`<div>${esc(e.what)}: ${num(e.in||-e.out)}</div>`).join('')}</details>`];
+  const dayRow=d=>[`<b>${dm(d.date)}</b>`,d.in&&only!=='out'?num(d.in):'',d.out&&only!=='in'?num(-d.out):'',num(d.bal),`<details><summary>${d.ev.length===1?txt(d.ev[0].what):d.ev.length+' תנועות'}</summary>${d.ev.map(e=>`<div>${txt(e.what)}: ${num(e.in||-e.out)}</div>`).join('')}</details>`];
   const past=Object.entries(D.flow).slice(-6).map(([m,v])=>[mon(m),v[0],v[1]]),by=[...R.P].sort((a,b)=>a.after-b.after);
   return `${payNote()}<div class="tiles">${D.bank.map(b=>tile(sh(b.bal),'בנק '+esc(b.name),`לפי אודו, עד ${dm(b.last)}${D.settings.facility[b.name]?` · מסגרת ${sh(D.settings.facility[b.name])}`:''}`,{r:b.bal<0})).join('')}${tile(sh(c.open),'יתרה בשני הבנקים','היום')}${tile(sh(c.open+c.line),'יתרה ועוד המסגרת','לא בהכרח זמין בכל אחד מהבנקים')}</div>
   ${box('תחזית קדימה','יתרה בסוף כל יום. מבוסס על חשבוניות פתוחות, שלבים עם תאריך באודו, חשבוניות ספקים, ממוצע התשלומים לספקים ועלות השכר.',seg([['2w','שבועיים'],['m','עד סוף '+mon(F.nextM(D.today,1))],['q','עד סוף '+mon(c.end)]],span,'span')+`<div id="chart"></div><div class="tiles">${tile(sh(I),'צפוי להיכנס','בתקופה שנבחרה')}${tile(sh(O),'צפוי לצאת',D.payroll?'כולל שכר':'בלי שכר')}${tile(sh(end),'יתרה בסוף התקופה','לפני המסגרת',{r:end<0})}${low?tile(sh(low.bal),'היתרה הנמוכה ביותר',`ב-${dm(low.date)}, לפני המסגרת`,{r:low.bal<0}):''}</div>`)}
@@ -39,14 +42,14 @@ function cash(){
   ${box('מה נכנס ומה יצא בחצי השנה האחרונה','תקבולים מלקוחות מול תשלומים לספקים, כולל מע"מ. בלי שכר, מיסים והלוואות.',pair(past,'נכנס מלקוחות','יצא לספקים'))}
   ${box('פירוט לפי יום','התקופה היא זו שנבחרה בגרף.',seg([['all','הכול'],['in','נכנס'],['out','יוצא']],only,'only')+table(['תאריך','נכנס','יוצא','יתרה','מה'],rows.map(dayRow)))}
   ${box('מה לא נכלל בתחזית','',table(['מה','סכום','הסבר'],c.excluded.map(e=>[e[0],num(e[1]),e[2]])))}
-  ${box('איך זה מחושב','',`<ul class="list"><li>חשבונית לקוח: ${D.settings.termDays} יום מהתאריך שלה, אחרי הפחתה של ${pc(D.settings.caution)}.</li><li>שלב בהזמנה: התאריך הצפוי באודו ועוד ${D.settings.stageDays} יום, כולל מע"מ. מה שנופל בשישי או בשבת עובר לראשון.</li><li>ספקים: בכל יום שני, הגבוה מבין החשבוניות שהגיע מועדן לבין חלקו של היום בממוצע החודשי (${num(c.avg)}). ${num(c.known)} ידועים, ${num(c.guess)} הם הערכה.</li><li>הלוואות, מע"מ, דלק ושיקים: לפי דוח התזרים מ-29.12.2026. הם לא מתעדכנים מאודו.</li><li>שכר: ממוצע שלושת החודשים האחרונים שנרשמו באודו. כולל משכורות ברוטו (כלומר גם מס הכנסה וניכויים של העובדים), ביטוח לאומי, פנסיה וגמל, פיצויים, השתלמות, וחשבוניות של עובדים ושל חברות עובדים זרים.</li><li>מס שמנכים מספקים ומעבירים למס הכנסה לא נכלל.</li></ul>`)}`}
+  ${box('איך זה מחושב','',`<ul class="list"><li>חשבונית לקוח: ${D.settings.termDays} יום מהתאריך שלה, אחרי הפחתה של ${pc(D.settings.caution)}.</li><li>שלב בהזמנה: התאריך הצפוי באודו ועוד ${D.settings.stageDays} יום, כולל מע"מ. מה שנופל בשישי או בשבת עובר לראשון.</li><li>ספקים: בכל יום שני, הגבוה מבין החשבוניות שהגיע מועדן לבין חלקו של היום בממוצע החודשי (${num(c.avg)}). ${num(c.known)} ידועים, ${num(c.guess)} הם הערכה.</li><li>הלוואות, מע"מ, דלק ושיקים: לפי דוח התזרים מ-<bdi dir="ltr">29/12/2026</bdi>. הם לא מתעדכנים מאודו.</li><li>שכר: ממוצע שלושת החודשים האחרונים שנרשמו באודו. כולל משכורות ברוטו (כלומר גם מס הכנסה וניכויים של העובדים), ביטוח לאומי, פנסיה וגמל, פיצויים, השתלמות, וחשבוניות של עובדים ושל חברות עובדים זרים.</li><li>מס שמנכים מספקים ומעבירים למס הכנסה לא נכלל.</li></ul>`)}`}
 
 function drawChart(){
   const el=$('chart');if(!el)return;const c=R.cash,to=span==='2w'?F.add(D.today,13):span==='m'?F.monthEnd(F.nextM(D.today,1)):c.end,P=[{date:D.today,bal:c.open},...c.days.filter(d=>d.date<=to)];
   const W=Math.max(320,el.clientWidth),H=W<600?220:270,l=54,r=12,t=14,b=30,n=Math.max(1,F.gap(D.today,to)),lo=Math.min(0,...P.map(p=>p.bal)),hi=Math.max(1,...P.map(p=>p.bal)),raw=(hi-lo)/4,e=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(k=>k*e).find(k=>k>=raw),y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;
-  const X=d=>W-r-F.gap(D.today,d)/n*(W-l-r),Y=v=>t+(y1-v)/(y1-y0)*(H-t-b);let grid='',path=`M${X(P[0].date)},${Y(P[0].bal)}`;
+  const X=d=>W-r-F.gap(D.today,d)/n*(W-l-r),Y=v=>t+(y1-v)/(y1-y0)*(H-t-b);const ticks=W<600?2:W<800?4:6;let grid='',path=`M${X(P[0].date)},${Y(P[0].bal)}`;
   for(let v=y0;v<=y1+1;v+=step)grid+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1?'#262E40':'#D9DCE4'}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" direction="ltr" font-size="12" fill="#5C6B89">${abbr(v)}</text>`;
-  for(let i=0;i<=(W<600?3:6);i++){const k=W<600?3:6,d=F.add(D.today,Math.round(n*i/k));grid+=`<text x="${X(d)}" y="${H-8}" text-anchor="${i===0?'end':i===k?'start':'middle'}" direction="ltr" font-size="12" fill="#5C6B89">${d.slice(8)}.${d.slice(5,7)}</text>`}
+  for(let i=0;i<=ticks;i++){const k=ticks,d=F.add(D.today,Math.round(n*i/k));grid+=`<text x="${X(d)}" y="${H-8}" text-anchor="${i===0?'end':i===k?'start':'middle'}" direction="ltr" font-size="12" fill="#5C6B89">${dmy(d)}</text>`}
   for(const p of P.slice(1))path+=`H${X(p.date).toFixed(1)}V${Y(p.bal).toFixed(1)}`;path+=`H${X(to)}`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="יתרה צפויה בסוף כל יום">${grid}<path d="${path}" fill="none" stroke="#7086A8" stroke-width="2"/><g id="cur" visibility="hidden"><line y1="${t}" y2="${H-b}" stroke="#5C6B89"/><circle r="5" fill="#7086A8" stroke="#FFFFFF" stroke-width="2"/></g></svg><div id="tip" hidden></div>`;
   const svg=el.firstChild;svg.onpointermove=ev=>{const x=(ev.clientX-svg.getBoundingClientRect().left)/svg.clientWidth*W,k=Math.min(n,Math.max(0,Math.round((W-r-x)/(W-l-r)*n))),d=F.add(D.today,k),p=P.findLast(p=>p.date<=d),g=$('cur');g.setAttribute('visibility','visible');
@@ -55,7 +58,7 @@ function drawChart(){
 
 function goal(){
   const t=R.target,w=x=>(x/Math.max(t.goal,t.forecast)*100).toFixed(1)+'%';
-  return `<div class="tiles">${tile(sh(t.done),'בוצע השנה','הכנסות שנרשמו באודו, לפני מע"מ')}${tile(sh(t.toYear),'עוד לחייב עד סוף השנה','שלבים עם תאריך עד 31.12')}${tile(sh(t.forecast),'צפי לסוף השנה',t.goal?pc(t.forecast/t.goal)+' מהיעד':'לפי מה שיש לו תאריך')}${t.goal?tile(sh(t.gap),t.gap?'חסר ליעד':'היעד הושג',`היעד: ${sh(t.goal)}`,{r:t.gap>0}):tile('אין','יעד לשנה הזו','עוד לא נקבע')}</div>
+  return `<div class="tiles">${tile(sh(t.done),'בוצע השנה','הכנסות שנרשמו באודו, לפני מע"מ')}${tile(sh(t.toYear),'עוד לחייב עד סוף השנה','שלבים עם תאריך עד '+dm(D.today.slice(0,4)+'-12-31')+'')}${tile(sh(t.forecast),'צפי לסוף השנה',t.goal?pc(t.forecast/t.goal)+' מהיעד':'לפי מה שיש לו תאריך')}${t.goal?tile(sh(t.gap),t.gap?'חסר ליעד':'היעד הושג',`היעד: ${sh(t.goal)}`,{r:t.gap>0}):tile('אין','יעד לשנה הזו','עוד לא נקבע')}</div>
   ${t.goal?box('התקדמות ליעד','',`<div class="goal"><i style="width:${w(t.done)};background:var(--ink)"></i><i style="width:${w(t.toYear)};background:var(--steel)"></i><i style="flex:1;background:var(--sand);border:1px solid var(--red)"></i></div><div class="key"><span><i style="background:var(--ink)"></i>בוצע ${sh(t.done)}</span><span><i style="background:var(--steel)"></i>עוד לחייב ${sh(t.toYear)}</span><span><i style="background:var(--sand);border:1px solid var(--red)"></i>חסר ${sh(t.gap)}</span></div><p class="sub">קצב חודשי: ${sh(t.pace)} בפועל, מול ${sh(t.need)} שנדרש ליעד.</p>`):''}
   ${box('הכנסות לפי חודש','לפני מע"מ',pair(Object.entries(D.income).map(([m,v])=>[mon(m),v])))}`}
 
@@ -69,22 +72,22 @@ function proj(){
 
 const nameOf=l=>esc(D.projects.find(p=>p.no===l.no)?.name||l.proj.replace(/^\s*\d{5}\s*(\(\d{5}\))?\s*\|?\s*/,''));
 function bill(){
-  const b=R.bill,rows=Object.entries(b.byM).filter(([k])=>k!=='late').sort().slice(0,6),line=l=>[nameOf(l),esc(l.what),dm(l.date),num(l.sum)],next=b.soon.filter(l=>l.date>=D.today),nm=F.nextM(D.today,1),nx=D.left.filter(l=>l.date?.startsWith(nm)).sort((a,c)=>c.sum-a.sum),und=[...b.undated].sort((a,c)=>Math.abs(c.sum)-Math.abs(a.sum));
+  const b=R.bill,rows=Object.entries(b.byM).filter(([k])=>k!=='late').sort().slice(0,6),line=l=>[nameOf(l),txt(l.what),dm(l.date),num(l.sum)],next=b.soon.filter(l=>l.date>=D.today),nm=F.nextM(D.today,1),nx=D.left.filter(l=>l.date?.startsWith(nm)).sort((a,c)=>c.sum-a.sum),und=[...b.undated].sort((a,c)=>Math.abs(c.sum)-Math.abs(a.sum));
   return `<div class="tiles">${tile(sh(b.pastSum),'התאריך עבר ולא חויב',b.past.length+' שלבים',{r:b.past.length>0})}${tile(sh(b.byM[nm]||0),'לחיוב ב'+mon(nm),nx.length+' שלבים')}${tile(sh(b.dated),'סך הכול עם תאריך','לפני מע"מ')}${tile(sh(F.sum(und,l=>l.sum)),'בלי תאריך באודו',und.length+' שורות, לא בתחזית')}</div>
   ${box('התאריך עבר ועוד לא חויב','לפי התאריך הצפוי בהזמנה באודו. לפני מע"מ.',b.past.length?table(['פרויקט','שלב','תאריך','סכום'],[...b.past].sort((a,c)=>c.sum-a.sum).map(line)):'אין שלבים כאלה.')}
   ${next.length?box('עוד החודש','',table(['פרויקט','שלב','תאריך','סכום'],next.map(line))):''}
   ${box('לחיוב לפי חודש','לפני מע"מ',pair(rows.map(([m,v])=>[mon(m),Math.max(0,v)])))}
   ${box('השלבים של '+mon(nm),'מהסכום הגדול לקטן',table(['פרויקט','שלב','תאריך','סכום'],nx.map(line)))}
-  ${box('שורות בלי תאריך','חלקן הזמנות ישנות. כדאי להשלים תאריך או לסגור אותן באודו.',`<details><summary>הצגת ${und.length} השורות</summary>${table(['פרויקט','מה','הזמנה','סכום'],und.map(l=>[nameOf(l),esc(l.what),`<bdi>${esc(l.order)}</bdi> (${l.year})`,num(l.sum)]))}</details>`)}`}
+  ${box('שורות בלי תאריך','חלקן הזמנות ישנות. כדאי להשלים תאריך או לסגור אותן באודו.',`<details><summary>הצגת ${und.length} השורות</summary>${table(['פרויקט','מה','הזמנה','סכום'],und.map(l=>[nameOf(l),txt(l.what),`<bdi>${esc(l.order)}</bdi> (${l.year})`,num(l.sum)]))}</details>`)}`}
 
 function debt(){
   const d=R.debt,S={act:'<span class="tag r">דורש טיפול</span>',call:'<span class="tag b">להתקשר</span>',ok:'<span class="tag">בקצב הרגיל</span>'};
   return `<div class="tiles">${tile(sh(d.open),'חוב פתוח',D.invoices.length+' חשבוניות, כולל מע"מ')}${tile(sh(d.over),'עבר מועד התשלום',`יותר מ-${D.settings.termDays} יום מהחשבונית`,{r:d.over>0})}${tile(sh(d.act),'לא ייכנס בלי טיפול','הרבה אחרי הקצב הרגיל',{r:d.act>0})}${tile(sh(d.call),'כדאי להתקשר','מעט אחרי הקצב הרגיל')}</div>
-  ${box('לפי לקוח','"הקצב הרגיל" הוא מספר הימים שבדרך כלל עוברים אצל הלקוח מהחשבונית ועד התשלום, לפי חצי השנה האחרונה.',table(['לקוח','מצב','פתוח','באיחור','ימי איחור','קצב רגיל','על מה'],R.C.filter(c=>c.open>5).map(c=>[`<b>${esc(c.cust)}</b>`,S[c.st],num(c.open),c.over?num(c.over):'אין',c.late||'אין',c.med==null?'אין נתון':c.med+' ימים',`<details><summary>${c.inv.length===1?'חשבונית אחת':c.inv.length+' חשבוניות'}</summary>${c.inv.map(i=>`<div><bdi>${esc(i.num.slice(-5).replace(/^0+/,''))}</bdi>, ${dm(i.date)}: ${num(i.left)}. ${esc(i.what)}</div>`).join('')}</details>`]),['סה"כ','',num(d.open),num(d.over),'','','']))}`}
+  ${box('לפי לקוח','"הקצב הרגיל" הוא מספר הימים שבדרך כלל עוברים אצל הלקוח מהחשבונית ועד התשלום, לפי חצי השנה האחרונה.',table(['לקוח','מצב','פתוח','באיחור','ימי איחור','קצב רגיל','על מה'],R.C.filter(c=>c.open>5).map(c=>[`<b>${esc(c.cust)}</b>`,S[c.st],num(c.open),c.over?num(c.over):'אין',c.late||'אין',c.med==null?'אין נתון':c.med+' ימים',`<details><summary>${c.inv.length===1?'חשבונית אחת':c.inv.length+' חשבוניות'}</summary>${c.inv.map(i=>`<div><bdi>${esc(i.num.slice(-5).replace(/^0+/,''))}</bdi>, ${dm(i.date)}: ${num(i.left)}. ${txt(i.what)}</div>`).join('')}</details>`]),['סה"כ','',num(d.open),num(d.over),'','','']))}`}
 
 const VIEW={home,cash,goal,proj,bill,debt};
 function draw(){
-  R=F.calc(D);const at=new Date(D.at);$('asof').textContent='נכון ל-'+at.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  R=F.calc(D);const at=new Date(D.at);$('asof').textContent='נכון ל-'+dmy(F.local(at))+' '+at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   const old=(Date.now()-at)/36e5>36,w=[...(old?['הנתונים לא התעדכנו יותר מיום וחצי.']:[]),...D.warn.map(x=>x+'.')];
   app.innerHTML=`<div class="tabs" role="tablist">${TABS.map(([k,t])=>`<button role="tab" data-go="${k}" aria-selected="${k===tab}">${t}</button>`).join('')}</div>${w.length?`<div class="note">${w.map(esc).join(' ')}</div>`:''}${VIEW[tab]()}`;drawChart();
   const s=app.querySelector('[aria-selected=true]');s.parentElement.scrollLeft+=s.getBoundingClientRect().left-s.parentElement.getBoundingClientRect().left-60}

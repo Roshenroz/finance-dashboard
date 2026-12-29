@@ -51,5 +51,6 @@ function calc(D){const S=D.settings,y=D.today.slice(0,4),goal=S.targets[y]||0,do
     bill:{soon,past,pastSum:sum(past,l=>l.sum),byM,undated:D.left.filter(l=>!l.date),total:sum(D.left,l=>l.sum),dated:sum(dated,l=>l.sum)},
     debt:{open:sum(C,c=>c.open),over:sum(C,c=>c.over),act:sum(C,c=>sum(c.inv.filter(i=>i.s==='act'),i=>i.left)),call:sum(C,c=>sum(c.inv.filter(i=>i.s==='call'),i=>i.left))},
     net:sum(P,p=>p.after),we:P.filter(p=>p.after<0).sort((a,b)=>a.after-b.after)}}
-const X={calc,work,mondays,monthEnd,nextM,add,gap,sum};if(typeof module!=='undefined')module.exports=X;else root.F=X;
+const local=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
+const X={local,calc,work,mondays,monthEnd,nextM,add,gap,sum};if(typeof module!=='undefined')module.exports=X;else root.F=X;
 })(globalThis);
